@@ -2,7 +2,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb?style=flat-square)](https://KhavrusV.github.io/pipette-randomness-8x12/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16a34a?style=flat-square)](LICENSE)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.XXXXXXX-64748b?style=flat-square)](https://doi.org/10.5281/zenodo.24833917)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24833917-64748b?style=flat-square)](https://doi.org/10.5281/zenodo.24833917)
 
 An open-source, zero-dependency browser application that uses a familiar laboratory object—a standard **8×12 rack of 96 disposable pipette tips**—to test whether a human selection of 48 wells can be distinguished from an ideal cryptographic random number generator (CSPRNG) from a **static top-down layout alone**.
 
