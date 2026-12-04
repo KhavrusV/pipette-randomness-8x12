@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Spatial Randomness &amp; 96-Well Grid Diagnostic (8 × 12)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-blue: #1d4ed8;
+      --accent-blue-hover: #1e40af;
+      --accent-blue-soft: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+      --accent-teal: #0f766e;
+      --accent-teal-hover: #115e59;
+      --accent-teal-soft: #f0fdfa;
+      --accent-teal-border: #99f6e4;
+      --crimson: #be123c;
+      --crimson-soft: #fff1f2;
+      --crimson-border: #fecdd3;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .page-shell {
+        padding: 30px 28px 64px;
+      }
+    }
+
+    /* Header */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-teal {
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal-border);
+    }
+
+    .badge-blue {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+    }
+
+    .cal-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .status-dot.ready {
+      background: var(--accent-teal);
+    }
+
+    .masthead h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 2.8vw, 31px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.22;
+    }
+
+    .masthead-subtitle {
+      margin: 6px 0 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 820px;
+    }
+
+    /* Main Responsive Two-Column Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      }
+    }
+
+    .supp-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .supp-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .workspace-grid .card,
+    .supp-grid .card {
+      margin-bottom: 0;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 20px 22px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      margin: 3px 0 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Progress & Counter */
+    .rack-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .counter-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .counter-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-teal);
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      min-width: 140px;
+      max-width: 240px;
+      height: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue));
+      transition: width 0.16s ease;
+    }
+
+    /* 8x12 Laboratory Plate */
+    .plate-frame {
+      background: linear-gradient(155deg, #f1f5f9 0%, #e2e8f0 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 10px 12px;
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.9),
+        inset 0 -2px 5px rgba(15, 23, 42, 0.06);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 640px) {
+      .plate-frame {
+        padding: 14px 16px 16px;
+      }
+    }
+
+    .plate-col-row {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    @media (min-width: 640px) {
+      .plate-col-row {
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+      }
+    }
+
+    .col-headers {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 640px) {
+      .col-headers {
+        gap: 6px;
+        font-size: 11.5px;
+      }
+    }
+
+    .plate-body {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .plate-body {
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+      }
+    }
+
+    .row-headers {
+      display: grid;
+      grid-template-rows: repeat(8, 1fr);
+      gap: 4px;
+      align-items: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 640px) {
+      .row-headers {
+        gap: 6px;
+        font-size: 11.5px;
+      }
+    }
+
+    .grid-canvas-wrap {
+      position: relative;
+    }
+
+    .well-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (min-width: 640px) {
+      .well-grid {
+        gap: 6px;
+      }
+    }
+
+    /* Recessed Well & Full Pipette Tip */
+    .well {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      border-radius: 50%;
+      padding: 0;
+      background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0f172a 78%, #020617 100%);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .well:hover {
+      transform: scale(1.07);
+    }
+
+    .well:active {
+      transform: scale(0.94);
+    }
+
+    .well:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* Edge vs Interior Overlay Highlighting */
+    .well-grid.show-edge-overlay .well.is-edge {
+      box-shadow:
+        0 0 0 2px rgba(29, 78, 216, 0.7),
+        inset 0 2px 5px rgba(0, 0, 0, 0.72);
+    }
+
+    .well-grid.show-edge-overlay .well.is-interior {
+      box-shadow:
+        0 0 0 1.5px rgba(15, 118, 110, 0.45),
+        inset 0 2px 5px rgba(0, 0, 0, 0.72);
+    }
+
+    .tip-crown {
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #93c5fd 0%, #2563eb 45%, #1e3a8a 100%);
+      box-shadow:
+        inset 0 1.5px 3px rgba(255, 255, 255, 0.7),
+        inset 0 -2px 3px rgba(15, 23, 42, 0.5),
+        0 1.5px 3px rgba(2, 6, 23, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.14s ease;
+    }
+
+    .tip-bore {
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #1e3a8a 0%, #0f172a 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
+    }
+
+    .well.is-selected .tip-crown {
+      transform: scale(0.18);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .order-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 1.15vw, 11px);
+      font-weight: 700;
+      color: #5eead4;
+      pointer-events: none;
+    }
+
+    /* Plate Overlays */
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .quad-overlay {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .quad-cell {
+      position: relative;
+      border: 1.5px dashed rgba(29, 78, 216, 0.55);
+      background: rgba(29, 78, 216, 0.03);
+    }
+
+    .quad-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .edge-legend-strip {
+      position: absolute;
+      bottom: -2px;
+      right: 4px;
+      display: flex;
+      gap: 6px;
+      z-index: 12;
+    }
+
+    .edge-pill-tag {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Overlay Toggles */
+    .overlay-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .toggle-item input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+    }
+
+    .btn-teal {
+      background: var(--accent-teal-soft);
+      border-color: var(--accent-teal-border);
+      color: var(--accent-teal);
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      background: #ccfbf1;
+    }
+
+    .btn-subtle {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .export-group {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    /* Verification Bar */
+    .verify-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .verify-banner strong {
+      color: var(--text);
+    }
+
+    /* Analytical Self-Test Suite Card */
+    .selftest-card {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      padding: 14px 16px;
+    }
+
+    .selftest-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .selftest-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .selftest-sub {
+      margin: 10px 0 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .selftest-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .selftest-table th,
+    .selftest-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .selftest-table th {
+      background: var(--surface-subtle);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .selftest-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .btn-mini {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+
+    /* Right Column: Diagnostic Summary & Histogram */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .verdict-box {
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .verdict-box.verdict-rng {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .verdict-box.verdict-human {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+    }
+
+    .verdict-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .verdict-box.verdict-human .verdict-eyebrow {
+      color: var(--crimson);
+    }
+
+    .verdict-box.verdict-rng .verdict-eyebrow {
+      color: var(--emerald);
+    }
+
+    .verdict-heading {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--text);
+    }
+
+    .verdict-sig {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .verdict-sig strong {
+      color: var(--text);
+    }
+
+    .stat-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .kpi-tile {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-val.is-sig {
+      color: var(--crimson);
+    }
+
+    /* Histogram Canvas */
+    .hist-box {
+      position: relative;
+      width: 100%;
+      height: 215px;
+    }
+
+    #hist-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Static Metrics Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 640px;
+    }
+
+    table.metrics-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+      background: var(--bg);
+    }
+
+    table.metrics-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.metrics-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .metric-title-cell {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .metric-sub-cell {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-normal {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pill-flag {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid var(--crimson-border);
+    }
+
+    .pill-warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .pill-pending {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Supplementary Boxes */
+    .supp-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-teal);
+      margin-bottom: 4px;
+    }
+
+    .supp-kicker-blue {
+      color: var(--accent-blue);
+    }
+
+    .evap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .mini-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mini-stat-val {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .evap-bar-wrap {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .seq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .seq-table th,
+    .seq-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .seq-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .seq-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Academic Methodology Section */
+    details.methodology {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.methodology summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      border-bottom: 1px solid transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    details.methodology[open] summary {
+      border-bottom-color: var(--border);
+      background: var(--bg);
+    }
+
+    details.methodology summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-hint {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .methodology-body {
+      padding: 20px 22px 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .methodology-body {
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 28px;
+      }
+    }
+
+    .method-block h4 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .method-block p {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .method-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .formula-box {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    /* Toast Notification (no alert()) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .citation-box {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Academic Masthead -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <div class="badge-group">
+          <span class="badge badge-teal">Standard 8 × 12 Format · 96 Wells</span>
+          <span class="badge badge-blue">Interactive Academic Companion</span>
+        </div>
+        <div class="cal-status" id="cal-status">
+          <span class="status-dot" id="cal-dot"></span>
+          <span id="cal-status-text">Calibrating Monte Carlo null distribution…</span>
+        </div>
+      </div>
+      <h1>2D Spatial Randomness &amp; 96-Well Grid Diagnostic (8 × 12)</h1>
+      <p class="masthead-subtitle">
+        An Interactive Monte Carlo Simulator for Human Spatial Bias on Pipette Tip Racks and 96-Well Microplates
+      </p>
+    </header>
+
+    <!-- Primary Two-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Column: Interactive 8x12 Pipette Rack -->
+      <section class="card" aria-label="Interactive 8 by 12 Pipette Tip Rack">
+        <div class="rack-topbar">
+          <div class="counter-readout">
+            <span>Selected: <span id="selected-count" class="counter-val">0</span> / 48</span>
+            <span id="source-mode-pill" class="mode-pill hidden">CSPRNG Generated</span>
+          </div>
+          <div class="progress-bar-wrap" aria-hidden="true">
+            <div id="progress-fill" class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Laboratory 96-Tip Rack Plate -->
+        <div class="plate-frame">
+          <div class="plate-col-row">
+            <div></div>
+            <div class="col-headers" aria-hidden="true">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+              <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+            </div>
+          </div>
+          <div class="plate-body">
+            <div class="row-headers" aria-hidden="true">
+              <span>A</span><span>B</span><span>C</span><span>D</span>
+              <span>E</span><span>F</span><span>G</span><span>H</span>
+            </div>
+            <div class="grid-canvas-wrap">
+              <div id="well-grid" class="well-grid" role="grid" aria-label="8 by 12 pipette tip rack"></div>
+
+              <!-- Overlay 1: Quadrants (4x6) -->
+              <div id="overlay-quads" class="overlay-layer quad-overlay hidden" aria-hidden="true">
+                <div class="quad-cell"><span id="q0-badge" class="quad-badge">Q1: 0/24</span></div>
+                <div class="quad-cell"><span id="q1-badge" class="quad-badge">Q2: 0/24</span></div>
+                <div class="quad-cell"><span id="q2-badge" class="quad-badge">Q3: 0/24</span></div>
+                <div class="quad-cell"><span id="q3-badge" class="quad-badge">Q4: 0/24</span></div>
+              </div>
+
+              <!-- Overlay 2: Edge vs Interior Legend Badges -->
+              <div id="overlay-edge-badges" class="edge-legend-strip hidden" aria-hidden="true">
+                <span id="edge-count-tag" class="edge-pill-tag" style="color:#1d4ed8; border:1px solid #bfdbfe;">Perimeter: 0/36</span>
+                <span id="interior-count-tag" class="edge-pill-tag" style="color:#0f766e; border:1px solid #99f6e4;">Interior: 0/60</span>
+              </div>
+
+              <!-- Overlay 3: Center of Mass SVG -->
+              <svg id="overlay-com" class="overlay-layer hidden" viewBox="0 0 1200 800" preserveAspectRatio="none" style="width:100%;height:100%;" aria-hidden="true">
+                <line id="com-vector" x1="600" y1="400" x2="600" y2="400" stroke="#be123c" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round" />
+                <!-- Geometric Center (Row 4.5, Col 6.5 in 1-indexed coords) -->
+                <g transform="translate(600, 400)">
+                  <circle r="17" fill="rgba(255,255,255,0.92)" stroke="#0f172a" stroke-width="3.5" />
+                  <line x1="-24" y1="0" x2="24" y2="0" stroke="#0f172a" stroke-width="3" />
+                  <line x1="0" y1="-24" x2="0" y2="24" stroke="#0f172a" stroke-width="3" />
+                </g>
+                <!-- Actual Center of Mass -->
+                <g id="com-point" transform="translate(600, 400)">
+                  <circle r="18" fill="rgba(190,18,60,0.22)" stroke="#be123c" stroke-width="4" />
+                  <circle r="6.5" fill="#be123c" />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay Toggles -->
+        <div class="overlay-controls">
+          <label class="toggle-item">
+            <input type="checkbox" id="toggle-quads" />
+            <span>Quadrants (4×6)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggle-edge" />
+            <span>Edge vs. Interior</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="toggle-com" />
+            <span>Center of Mass</span>
+          </label>
+          <label class="toggle-item" id="toggle-order-wrap">
+            <input type="checkbox" id="toggle-order" />
+            <span>Pick Order (1–48)</span>
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions-row">
+          <button id="btn-undo" class="btn btn-subtle" disabled>Undo</button>
+          <button id="btn-reset" class="btn btn-subtle">Reset</button>
+          <button id="btn-rng" class="btn btn-primary" disabled>Generate True RNG (CSPRNG)</button>
+          <button id="btn-verify" class="btn btn-teal" disabled>Verify Calibration (1,000 RNGs)</button>
+          <button id="btn-selftest" class="btn btn-teal" disabled>Run Analytical Self-Tests</button>
+          <div class="export-group">
+            <button id="btn-export-csv" class="btn" disabled title="Complete 48 selections to export CSV">Export CSV</button>
+            <button id="btn-export-json" class="btn" disabled title="Complete 48 selections to export JSON">Export JSON</button>
+          </div>
+        </div>
+
+        <!-- Calibration Verification Result -->
+        <div id="verify-banner" class="verify-banner hidden" role="status">
+          <div id="verify-text"></div>
+          <button id="btn-close-verify" class="btn btn-subtle" style="padding:3px 9px; font-size:11.5px;">Dismiss</button>
+        </div>
+
+        <!-- Analytical Verification & Self-Test Suite -->
+        <div id="selftest-panel" class="selftest-card hidden" role="region" aria-label="Analytical Verification and Self-Test Suite">
+          <div class="selftest-header">
+            <h3 class="selftest-title">Analytical Verification &amp; Self-Test Suite</h3>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="selftest-badge" class="status-pill pill-pending">Running…</span>
+              <button id="btn-close-selftest" class="btn btn-subtle btn-mini">Hide</button>
+            </div>
+          </div>
+          <div class="selftest-sub">Part A — Deterministic Benchmark Grids (Tolerance 10⁻⁹)</div>
+          <div class="table-wrap">
+            <table class="selftest-table" style="min-width:520px;">
+              <thead>
+                <tr>
+                  <th>Benchmark</th>
+                  <th>Status</th>
+                  <th>Rook B</th>
+                  <th>Queen I</th>
+                  <th>χ² RC / Quad</th>
+                  <th>Edge / CoM / Evap</th>
+                  <th>Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="selftest-bench-body"></tbody>
+            </table>
+          </div>
+          <div class="selftest-sub">Part B — Null Invariants &amp; Collinearity Check (6,000 CSPRNG Grids: M₁ + M₂)</div>
+          <div class="table-wrap">
+            <table class="selftest-table" style="min-width:520px;">
+              <thead>
+                <tr>
+                  <th>Invariant / Check</th>
+                  <th>Empirical</th>
+                  <th>Theoretical / Criterion</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="selftest-inv-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Verdict Card & Null Distribution Histogram -->
+      <div class="right-stack">
+        <!-- Verdict Card -->
+        <section class="card" aria-live="polite">
+          <div class="card-header" style="margin-bottom:10px;">
+            <h2 class="card-title">Static Spatial Diagnostic Verdict</h2>
+            <span class="mono" style="font-size:11.5px; color:var(--text-muted);">Two-Stage MC · α = 0.05</span>
+          </div>
+
+          <div id="verdict-box" class="verdict-box">
+            <div id="verdict-eyebrow" class="verdict-eyebrow">Awaiting Complete Layout (48 / 96 Wells)</div>
+            <h3 id="verdict-heading" class="verdict-heading">Select 48 wells to run diagnostic test</h3>
+            <p id="verdict-sig" class="verdict-sig">
+              Pick 48 tips trying to mimic an ideal random number generator, or click <strong>Generate True RNG (CSPRNG)</strong> to inspect a genuine cryptographic layout.
+            </p>
+            <div class="stat-kpis">
+              <div class="kpi-tile">
+                <div class="kpi-label">Observed <em>T</em></div>
+                <div id="kpi-t" class="kpi-val">—</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Threshold <em>T</em><sub>0.95</sub></div>
+                <div id="kpi-t95" class="kpi-val">—</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Empirical <em>p</em></div>
+                <div id="kpi-p" class="kpi-val">—</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Null Distribution Histogram -->
+        <section class="card">
+          <div class="card-header" style="margin-bottom:4px;">
+            <h2 class="card-title">Empirical Null Distribution of Composite Statistic <em>T</em></h2>
+          </div>
+          <p class="card-subtitle">
+            Stage-2 calibration sample (<em>M</em><sub>2</sub> = 3,000 independent RNG grids). The shaded right tail marks the exact upper 5% rejection region (<em>T</em> &gt; <em>T</em><sub>0.95</sub>).
+          </p>
+          <div class="hist-box">
+            <canvas id="hist-canvas" aria-label="Histogram of the empirical null distribution of test statistic T"></canvas>
+          </div>
+          <div class="hist-legend">
+            <span class="legend-chip"><span class="swatch" style="background:#cbd5e1;"></span>RNG Null (95%)</span>
+            <span class="legend-chip"><span class="swatch" style="background:#fda4af; border:1px solid #be123c;"></span>Rejection Region (α = 0.05)</span>
+            <span class="legend-chip"><span class="swatch" style="background:#be123c; width:3px;"></span>Cutoff <em>T</em><sub>0.95</sub></span>
+            <span class="legend-chip"><span class="swatch" style="background:#0f172a; width:3px;"></span>Observed <em>T</em></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Detailed Static Spatial Metrics Table -->
+    <section class="card">
+      <div class="card-header" style="margin-bottom:4px;">
+        <h2 class="card-title">Detailed Static Spatial Metrics (6 Non-Collinear Lattice Features)</h2>
+        <span class="mono" style="font-size:11.5px; color:var(--text-muted);">Evaluated solely on the final 8 × 12 binary snapshot</span>
+      </div>
+      <p class="card-subtitle">
+        Exact two-tailed rank-based empirical <em>p</em>-values (Phipson &amp; Smyth +1 smoothing, non-strict inequalities) computed against Stage-1 CSPRNG null distributions (<em>M</em><sub>1</sub> = 3,000). Combined via equal-weight Fisher's statistic <em>T</em> = &minus;2 &Sigma; ln(<em>p<sub>i</sub></em>).
+      </p>
+      <div class="table-wrap">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Spatial Metric</th>
+              <th>Observed</th>
+              <th>RNG Expected (Mean ± SD)</th>
+              <th>Empirical <em>p</em> (2-tailed)</th>
+              <th>Diagnostic Status</th>
+            </tr>
+          </thead>
+          <tbody id="metrics-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Supplementary Analytical & Behavioral Boxes -->
+    <div class="supp-grid">
+      <!-- Supplementary Box 1: 96-Well Edge-Evaporation Bias -->
+      <section class="card">
+        <div class="supp-kicker">Supplementary Analysis 1 · Analytical Chemistry Impact</div>
+        <h2 class="card-title">Simulated 96-Well Plate Edge-Evaporation Bias</h2>
+        <p class="card-subtitle">
+          Treats the 48 selected wells as <strong>Treatment</strong> and 48 remaining wells as <strong>Control</strong> under a +10% perimeter evaporation gradient (+10% assay signal on the 36 outer wells; 0% on the 60 interior wells).
+        </p>
+
+        <div class="evap-grid">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Induced Group Bias</div>
+            <div id="evap-bias" class="mini-stat-val">—</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">RNG RMS (Theory / M₂)</div>
+            <div id="evap-rms" class="mini-stat-val">0.99%</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">RNG |Bias| Percentile</div>
+            <div id="evap-ratio" class="mini-stat-val">—</div>
+          </div>
+        </div>
+
+        <div id="evap-note" class="evap-bar-wrap">
+          Complete a 48-well layout to compute the systematic Treatment vs. Control offset induced by perimeter/interior imbalance.
+        </div>
+      </section>
+
+      <!-- Supplementary Box 2: Sequential Dynamics & Cognitive Fatigue -->
+      <section class="card">
+        <div class="supp-kicker supp-kicker-blue">Supplementary Analysis 2 · Not Used in the Static Snapshot Verdict Above</div>
+        <h2 class="card-title">Sequential Dynamics &amp; Cognitive Fatigue (Picks 1–24 vs. 25–48)</h2>
+        <p class="card-subtitle">
+          Evaluates step trajectories and inter-pick pacing across manual selections. Even when a static snapshot passes the RNG test, pick order often exposes human heuristics.
+        </p>
+
+        <div id="seq-content">
+          <div class="evap-bar-wrap">
+            Manually select 48 wells on the rack to record consecutive Euclidean step lengths, adjacency frequency, and first-half vs. second-half pacing.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Academic Methodology Section -->
+    <details class="methodology" open>
+      <summary>
+        <span>Academic Methodology &amp; Software Verification</span>
+        <span class="summary-hint">Expand / Collapse</span>
+      </summary>
+      <div class="methodology-body">
+        <div class="method-block">
+          <h4>1. Spatial Metrics &amp; Elimination of Rook Collinearity</h4>
+          <p>
+            On a balanced 8 &times; 12 binary lattice (<em>N</em> = 96, <em>K</em> = 48), unnormalized 4-neighbor (Rook) Moran's <em>I</em> satisfies the exact algebraic identity <em>I</em><sub>Rook</sub> = 1 &minus; <em>B</em><sub>Rook</sub>/86, yielding perfect collinearity (<em>r</em> = &minus;1.000) with Rook boundary count.
+          </p>
+          <p>
+            To eliminate redundant double-weighting, this tool pairs <strong>Rook Boundaries</strong> (172 orthogonal edges; null mean 86.905) with <strong>Queen Moran's <em>I</em></strong> over all 326 8-neighbor edges (172 orthogonal + 154 diagonal, <em>S</em><sub>0</sub> = 652; <em>I</em><sub>Queen</sub> = 1 &minus; <em>B</em><sub>Queen</sub>/163, null mean &minus;1/95 &approx; &minus;0.01053), reducing empirical correlation to <em>r</em> &approx; &minus;0.73. The remaining four metrics capture Row/Column &chi;<sup>2</sup>, 4&times;6 Quadrant &chi;<sup>2</sup>, Perimeter Count (36 outer wells), and Center-of-Mass shift from (3.5, 5.5).
+          </p>
+        </div>
+
+        <div class="method-block">
+          <h4>2. Exact Two-Tailed Rank <em>p</em>-Values &amp; Two-Stage Calibration</h4>
+          <p>
+            Both calibration stages use an unbiased buffered CSPRNG (<code>crypto.getRandomValues</code> with rejection sampling and partial Fisher–Yates shuffle). Stage 1 (<em>M</em><sub>1</sub> = 3,000) builds sorted marginal null arrays; two-tailed rank <em>p</em>-values apply Phipson &amp; Smyth (+1) smoothing with non-strict inequalities (&epsilon; = 10<sup>&minus;12</sup>) to prevent discrete-tie artifacts:
+          </p>
+          <div class="formula-box">
+            p_low = (count(v &le; obs + &epsilon;) + 1) / (M1 + 1),  p_high = (count(v &ge; obs &minus; &epsilon;) + 1) / (M1 + 1)<br/>
+            p_two = min(1, 2 &middot; min(p_low, p_high)),   T = &minus;2 &Sigma; ln(p_two,i)
+          </div>
+          <p>
+            Stage 2 (<em>M</em><sub>2</sub> = 3,000 strictly independent CSPRNG grids) evaluates Fisher's <em>T</em> out-of-sample to extract the exact empirical 95th-percentile threshold <em>T</em><sub>0.95</sub>, guaranteeing a 5.0% family-wise Type I error rate despite inter-metric correlations. Notably, exact quadrant balance (&chi;<sup>2</sup><sub>Quad</sub> = 0, i.e., 12/12/12/12) has an exact hypergeometric probability of <em>P</em>(12,12,12,12) = C(24,12)<sup>4</sup> / C(96,48) &approx; 0.00831 (two-tailed <em>p</em><sub>exact</sub> = 0.01662), illustrating why even balanced quadrants are surprisingly rare under true spatial randomness.
+          </p>
+        </div>
+
+        <div class="method-block">
+          <h4>3. 96-Well Plate Edge-Evaporation Model</h4>
+          <p>
+            Assigning a +10% concentration elevation (1.10 vs. 1.00) to the 36 perimeter wells yields an exact closed-form group bias between the 48 selected ("Treatment") and 48 unselected ("Control") wells: &Delta; = ((<em>e</em> &minus; 18)/24) &times; 10%, where <em>e</em> is the selected perimeter count. Under an ideal RNG, <em>e</em> follows a hypergeometric distribution with variance 108/19, giving a theoretical RMS bias of &radic;(108/19)/24 &times; 10% &approx; 0.9934%.
+          </p>
+        </div>
+
+        <div class="method-block">
+          <h4>4. Built-In Analytical Self-Test Verification</h4>
+          <p>
+            Clicking <strong>Run Analytical Self-Tests</strong> executes an embedded verification suite checking all six metrics and the evaporation model against exact closed-form constants (tolerance 10<sup>&minus;9</sup>) on three deterministic benchmarks (Checkerboard, Left Half, Central 6&times;8 Block), alongside null invariants, Pearson <em>r</em>(<em>B</em><sub>Rook</sub>, <em>I</em><sub>Queen</sub>), and Phipson–Smyth discrete tie-handling across all 6,000 CSPRNG grids.
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div>Open-Source Companion Tool • Client-Side Execution (No Data Collected) • Designed for GitHub Pages</div>
+      <div class="citation-box">
+        Suggested Citation: [Author Name, PhD]. (2026). 2D Spatial Randomness &amp; 96-Well Grid Diagnostic (8 × 12) [Interactive Software]. GitHub / Zenodo DOI: [10.5281/zenodo.XXXXXXX].
+      </div>
+    </footer>
+  </div>
+
+  <!-- Non-blocking Toast Message -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * 2D Spatial Randomness & 96-Well Grid Diagnostic (8 x 12)
+     * Single-file, dependency-free academic web application
+     * Statistical core: Unbiased CSPRNG Two-Stage Monte Carlo (M1 = 3,000 + M2 = 3,000),
+     * non-collinear Queen Moran's I, Phipson-Smyth +1 rank p-values, Fisher's T, exact alpha = 0.05
+     */
+    (function () {
+      'use strict';
+
+      // --- Grid & Calibration Constants ---
+      const ROWS = 8;
+      const COLS = 12;
+      const TOTAL = ROWS * COLS; // 96
+      const TARGET = 48;         // 50% fill
+      const M1 = 3000;           // Stage-1 CSPRNG reference grids
+      const M2 = 3000;           // Stage-2 strictly independent CSPRNG calibration grids
+      const EPS = 1e-12;
+      const THEO_EVAP_RMS = (Math.sqrt(108 / 19) / 24) * 10; // ≈ 0.993414%
+
+      const METRIC_KEYS = [
+        'rookB',
+        'moranQueen',
+        'chiRC',
+        'chiQuad',
+        'edge',
+        'comShift'
+      ];
+
+      const METRIC_META = {
+        rookB: {
+          label: 'Rook Boundaries (4-Neighbor)',
+          sub: 'Orthogonal empty–full pairs out of 172 undirected edges',
+          fmt: (v) => `${Math.round(v)} / 172`,
+          fmtExp: (m, s) => `${m.toFixed(1)} ± ${s.toFixed(1)}`,
+          lowFlag: 'Clustered',
+          highFlag: 'Over-dispersed'
+        },
+        moranQueen: {
+          label: "Queen Moran's I (8-Neighbor)",
+          sub: '326 Rook+Diagonal edges (S₀ = 652; null mean −1/95 ≈ −0.0105)',
+          fmt: (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(4),
+          fmtExp: (m, s) => `${m.toFixed(4)} ± ${s.toFixed(4)}`,
+          lowFlag: 'Over-dispersed',
+          highFlag: 'Clustered'
+        },
+        chiRC: {
+          label: 'Row & Column Uniformity (χ²)',
+          sub: 'Pearson χ² across 8 rows (exp 6) + 12 cols (exp 4)',
+          fmt: (v) => v.toFixed(2),
+          fmtExp: (m, s) => `${m.toFixed(2)} ± ${s.toFixed(2)}`,
+          lowFlag: 'Over-balanced',
+          highFlag: 'Imbalanced'
+        },
+        chiQuad: {
+          label: 'Quadrant Balance (χ²)',
+          sub: 'Pearson χ² across four 4×6 quadrants (exp 12 each)',
+          fmt: (v) => v.toFixed(2),
+          fmtExp: (m, s) => `${m.toFixed(2)} ± ${s.toFixed(2)}`,
+          lowFlag: 'Over-balanced',
+          highFlag: 'Imbalanced'
+        },
+        edge: {
+          label: 'Edge Well Count',
+          sub: 'Selected wells on the 36-well outer perimeter (exp 18)',
+          fmt: (v) => `${Math.round(v)} / 36`,
+          fmtExp: (m, s) => `${m.toFixed(1)} ± ${s.toFixed(1)}`,
+          lowFlag: 'Center-biased',
+          highFlag: 'Edge-heavy'
+        },
+        comShift: {
+          label: 'Center-of-Mass Shift',
+          sub: 'Euclidean centroid offset from geometric center (3.5, 5.5)',
+          fmt: (v) => `${v.toFixed(3)} units`,
+          fmtExp: (m, s) => `${m.toFixed(3)} ± ${s.toFixed(3)}`,
+          lowFlag: 'Centered',
+          highFlag: 'Shifted'
+        }
+      };
+
+      // --- Exact Analytical Pairwise Step Expectations on 8x12 Grid ---
+      function computeExactStepExpectations() {
+        let sumDist = 0;
+        let adjPairs = 0;
+        let totalPairs = 0;
+        for (let a = 0; a < TOTAL; a++) {
+          const r1 = (a / COLS) | 0;
+          const c1 = a % COLS;
+          for (let b = 0; b < TOTAL; b++) {
+            if (a === b) continue;
+            const r2 = (b / COLS) | 0;
+            const c2 = b % COLS;
+            const d = Math.hypot(r2 - r1, c2 - c1);
+            sumDist += d;
+            if (d <= Math.SQRT2 + 1e-9) adjPairs++;
+            totalPairs++;
+          }
+        }
+        return {
+          meanStep: sumDist / totalPairs,            // ≈ 5.086 grid units
+          adjRatePct: (adjPairs / totalPairs) * 100  // ≈ 7.15%
+        };
+      }
+      const STEP_EXPECT = computeExactStepExpectations();
+
+      // --- Buffered Unbiased CSPRNG (crypto.getRandomValues + Rejection Sampling) ---
+      const csprngBuf = new Uint32Array(4096);
+      let csprngPos = csprngBuf.length;
+
+      function nextCsprngUint32() {
+        if (csprngPos >= csprngBuf.length) {
+          crypto.getRandomValues(csprngBuf);
+          csprngPos = 0;
+        }
+        return csprngBuf[csprngPos++];
+      }
+
+      function csprngInt(m) {
+        const limit = Math.floor(0x100000000 / m) * m;
+        let x;
+        do {
+          x = nextCsprngUint32();
+        } while (x >= limit);
+        return x % m;
+      }
+
+      function sampleCsprngGrid(pool, outState) {
+        outState.fill(0);
+        for (let i = 0; i < TARGET; i++) {
+          const j = i + csprngInt(TOTAL - i);
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+          outState[pool[i]] = 1;
+        }
+        return outState;
+      }
+
+      // --- Application State ---
+      const grid = new Uint8Array(TOTAL);
+      let pickEvents = [];
+      let startTimePerf = null;
+      let sourceMode = 'manual'; // 'manual' | 'csprng' | 'benchmark'
+      let model = null;
+      let lastResult = null;
+
+      // --- DOM References ---
+      const calDotEl = document.getElementById('cal-dot');
+      const calStatusTextEl = document.getElementById('cal-status-text');
+      const wellGridEl = document.getElementById('well-grid');
+      const selectedCountEl = document.getElementById('selected-count');
+      const sourceModePillEl = document.getElementById('source-mode-pill');
+      const progressFillEl = document.getElementById('progress-fill');
+
+      const overlayQuadsEl = document.getElementById('overlay-quads');
+      const overlayEdgeBadgesEl = document.getElementById('overlay-edge-badges');
+      const overlayComEl = document.getElementById('overlay-com');
+      const comVectorEl = document.getElementById('com-vector');
+      const comPointEl = document.getElementById('com-point');
+
+      const toggleQuads = document.getElementById('toggle-quads');
+      const toggleEdge = document.getElementById('toggle-edge');
+      const toggleCom = document.getElementById('toggle-com');
+      const toggleOrder = document.getElementById('toggle-order');
+      const toggleOrderWrap = document.getElementById('toggle-order-wrap');
+
+      const btnUndo = document.getElementById('btn-undo');
+      const btnReset = document.getElementById('btn-reset');
+      const btnRng = document.getElementById('btn-rng');
+      const btnVerify = document.getElementById('btn-verify');
+      const btnSelftest = document.getElementById('btn-selftest');
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnExportJson = document.getElementById('btn-export-json');
+      const verifyBannerEl = document.getElementById('verify-banner');
+      const verifyTextEl = document.getElementById('verify-text');
+      const btnCloseVerify = document.getElementById('btn-close-verify');
+
+      const selftestPanelEl = document.getElementById('selftest-panel');
+      const selftestBadgeEl = document.getElementById('selftest-badge');
+      const selftestBenchBodyEl = document.getElementById('selftest-bench-body');
+      const selftestInvBodyEl = document.getElementById('selftest-inv-body');
+      const btnCloseSelftest = document.getElementById('btn-close-selftest');
+
+      const verdictBoxEl = document.getElementById('verdict-box');
+      const verdictEyebrowEl = document.getElementById('verdict-eyebrow');
+      const verdictHeadingEl = document.getElementById('verdict-heading');
+      const verdictSigEl = document.getElementById('verdict-sig');
+      const kpiTEl = document.getElementById('kpi-t');
+      const kpiT95El = document.getElementById('kpi-t95');
+      const kpiPEl = document.getElementById('kpi-p');
+
+      const histCanvas = document.getElementById('hist-canvas');
+      const metricsTbodyEl = document.getElementById('metrics-tbody');
+      const evapBiasEl = document.getElementById('evap-bias');
+      const evapRmsEl = document.getElementById('evap-rms');
+      const evapRatioEl = document.getElementById('evap-ratio');
+      const evapNoteEl = document.getElementById('evap-note');
+      const seqContentEl = document.getElementById('seq-content');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // --- Compute All 6 Non-Collinear Static Spatial Metrics ---
+      function computeStaticMetrics(g) {
+        let rookB = 0;
+        let numQueen = 0;
+        let edge = 0;
+        let sumR = 0;
+        let sumC = 0;
+        const rowCnt = new Int32Array(ROWS);
+        const colCnt = new Int32Array(COLS);
+        const quad = new Int32Array(4);
+
+        for (let r = 0; r < ROWS; r++) {
+          const offset = r * COLS;
+          const qRow = r < 4 ? 0 : 2;
+          const isEdgeR = r === 0 || r === ROWS - 1;
+          for (let c = 0; c < COLS; c++) {
+            const idx = offset + c;
+            const x = g[idx];
+            const z = x - 0.5;
+
+            if (x === 1) {
+              rowCnt[r]++;
+              colCnt[c]++;
+              quad[qRow + (c < 6 ? 0 : 1)]++;
+              sumR += r;
+              sumC += c;
+              if (isEdgeR || c === 0 || c === COLS - 1) edge++;
+            }
+
+            // Right Rook edge
+            if (c + 1 < COLS) {
+              const xR = g[idx + 1];
+              if (x !== xR) rookB++;
+              numQueen += 2 * z * (xR - 0.5);
+            }
+            // Down Rook edge
+            if (r + 1 < ROWS) {
+              const xB = g[idx + COLS];
+              if (x !== xB) rookB++;
+              numQueen += 2 * z * (xB - 0.5);
+            }
+            // Both diagonal edges inside each 2x2 cell
+            if (r + 1 < ROWS && c + 1 < COLS) {
+              const xBR = g[idx + COLS + 1];
+              const xR = g[idx + 1];
+              const xB = g[idx + COLS];
+              numQueen += 2 * z * (xBR - 0.5) + 2 * (xR - 0.5) * (xB - 0.5);
+            }
+          }
+        }
+
+        // Primary Queen Moran's I formula: (N / S0) * (numQueen / denom), N=96, S0=652, denom=24
+        const moranQueen = (TOTAL / 652) * (numQueen / 24);
+
+        let chiRC = 0;
+        for (let r = 0; r < ROWS; r++) {
+          const d = rowCnt[r] - 6;
+          chiRC += (d * d) / 6;
+        }
+        for (let c = 0; c < COLS; c++) {
+          const d = colCnt[c] - 4;
+          chiRC += (d * d) / 4;
+        }
+
+        let chiQuad = 0;
+        for (let q = 0; q < 4; q++) {
+          const d = quad[q] - 12;
+          chiQuad += (d * d) / 12;
+        }
+
+        const comR = sumR / TARGET;
+        const comC = sumC / TARGET;
+        const comShift = Math.hypot(comR - 3.5, comC - 5.5);
+        const evapBiasPct = ((edge - 18) / 24) * 10;
+
+        return {
+          rookB,
+          moranQueen,
+          chiRC,
+          chiQuad,
+          edge,
+          comShift,
+          evapBiasPct,
+          comR,
+          comC,
+          quadCounts: Array.from(quad)
+        };
+      }
+
+      // --- Binary Search Helpers ---
+      function lowerBound(arr, val) {
+        let lo = 0;
+        let hi = arr.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (arr[mid] < val) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+
+      function upperBound(arr, val) {
+        let lo = 0;
+        let hi = arr.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (arr[mid] <= val) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+
+      /**
+       * Exact Two-Tailed Rank-Based p-Value (Phipson & Smyth +1 smoothing, non-strict inequalities)
+       */
+      function empiricalTwoTailedP(sortedArr, obs) {
+        const n = sortedArr.length;
+        const countLE = upperBound(sortedArr, obs + EPS);
+        const countGE = n - lowerBound(sortedArr, obs - EPS);
+        const pLow = (countLE + 1) / (n + 1);
+        const pHigh = (countGE + 1) / (n + 1);
+        const pTwo = Math.min(1, 2 * Math.min(pLow, pHigh));
+        return { pTwo, pLow, pHigh };
+      }
+
+      /**
+       * Equal-Weight Fisher's Combined Statistic: T = -2 * sum(ln(pTwo_i))
+       */
+      function evaluateFisherT(metrics, stage1Stats) {
+        let T = 0;
+        const details = {};
+        for (let i = 0; i < METRIC_KEYS.length; i++) {
+          const k = METRIC_KEYS[i];
+          const val = metrics[k];
+          const st = stage1Stats[k];
+          const { pTwo, pLow, pHigh } = empiricalTwoTailedP(st.sorted, val);
+          const contrib = -2 * Math.log(pTwo);
+          const z = (val - st.mean) / st.sd;
+          T += contrib;
+          details[k] = { val, p: pTwo, pLow, pHigh, z, contrib };
+        }
+        return { T, details };
+      }
+
+      // --- Two-Stage CSPRNG Monte Carlo Calibration (M1 = 3,000 + M2 = 3,000) ---
+      function calibrateModel() {
+        const t0 = performance.now();
+        const pool = new Int32Array(TOTAL);
+        for (let i = 0; i < TOTAL; i++) pool[i] = i;
+        const state = new Uint8Array(TOTAL);
+
+        // Stage 1: M1 = 3,000 CSPRNG reference grids
+        const raw1 = {};
+        METRIC_KEYS.forEach((k) => {
+          raw1[k] = new Float64Array(M1);
+        });
+
+        // Track combined 6,000 CSPRNG invariants for Part B self-tests
+        const allRookB = new Float64Array(M1 + M2);
+        const allMoranQ = new Float64Array(M1 + M2);
+        let sumEdgeAll = 0;
+        let sumEvapSqAll = 0;
+
+        for (let t = 0; t < M1; t++) {
+          const m = computeStaticMetrics(sampleCsprngGrid(pool, state));
+          for (let i = 0; i < METRIC_KEYS.length; i++) {
+            const k = METRIC_KEYS[i];
+            raw1[k][t] = m[k];
+          }
+          allRookB[t] = m.rookB;
+          allMoranQ[t] = m.moranQueen;
+          sumEdgeAll += m.edge;
+          sumEvapSqAll += m.evapBiasPct * m.evapBiasPct;
+        }
+
+        const stage1Stats = {};
+        METRIC_KEYS.forEach((k) => {
+          const arr = raw1[k];
+          let sum = 0;
+          for (let i = 0; i < M1; i++) sum += arr[i];
+          const mean = sum / M1;
+          let sq = 0;
+          for (let i = 0; i < M1; i++) {
+            const d = arr[i] - mean;
+            sq += d * d;
+          }
+          const sd = Math.sqrt(sq / (M1 - 1)) || 1e-9;
+          const sorted = Float64Array.from(arr).sort();
+          stage1Stats[k] = { mean, sd, sorted };
+        });
+
+        // Stage 2: M2 = 3,000 strictly independent CSPRNG calibration grids
+        const calT = new Float64Array(M2);
+        const calAbsEvap = new Float64Array(M2);
+        let sumEvapSqM2 = 0;
+
+        for (let t = 0; t < M2; t++) {
+          const m = computeStaticMetrics(sampleCsprngGrid(pool, state));
+          calT[t] = evaluateFisherT(m, stage1Stats).T;
+          calAbsEvap[t] = Math.abs(m.evapBiasPct);
+          sumEvapSqM2 += m.evapBiasPct * m.evapBiasPct;
+
+          allRookB[M1 + t] = m.rookB;
+          allMoranQ[M1 + t] = m.moranQueen;
+          sumEdgeAll += m.edge;
+          sumEvapSqAll += m.evapBiasPct * m.evapBiasPct;
+        }
+
+        calT.sort();
+        calAbsEvap.sort();
+
+        // Exact 95th percentile cutoff so 5.0% of Stage-2 T exceed T95
+        const idx95 = Math.floor(0.95 * M2); // 2850 -> 150 elements (5.0%) > 0.5*(calT[2849]+calT[2850])
+        const t95 = 0.5 * (calT[idx95 - 1] + calT[idx95]);
+        const rngEvapRmsM2 = Math.sqrt(sumEvapSqM2 / M2);
+
+        // Compute 6,000-grid invariants for Part B self-tests
+        const totalM = M1 + M2;
+        let sumB = 0;
+        let sumQ = 0;
+        for (let i = 0; i < totalM; i++) {
+          sumB += allRookB[i];
+          sumQ += allMoranQ[i];
+        }
+        const meanRookBAll = sumB / totalM;
+        const meanMoranQAll = sumQ / totalM;
+        let cov = 0;
+        let varB = 0;
+        let varQ = 0;
+        for (let i = 0; i < totalM; i++) {
+          const db = allRookB[i] - meanRookBAll;
+          const dq = allMoranQ[i] - meanMoranQAll;
+          cov += db * dq;
+          varB += db * db;
+          varQ += dq * dq;
+        }
+        const corrRookQueen = cov / Math.sqrt(varB * varQ);
+
+        const elapsedMs = Math.round(performance.now() - t0);
+        return {
+          stage1Stats,
+          calT,
+          calAbsEvap,
+          t95,
+          rngEvapRmsM2,
+          invariants6000: {
+            meanRookB: meanRookBAll,
+            meanMoranQueen: meanMoranQAll,
+            meanEdge: sumEdgeAll / totalM,
+            rmsEvapBias: Math.sqrt(sumEvapSqAll / totalM),
+            corrRookQueen
+          },
+          elapsedMs
+        };
+      }
+
+      // --- Build 8x12 Interactive Rack DOM ---
+      function buildRack() {
+        wellGridEl.innerHTML = '';
+        for (let i = 0; i < TOTAL; i++) {
+          const r = (i / COLS) | 0;
+          const c = i % COLS;
+          const wellId = String.fromCharCode(65 + r) + (c + 1);
+          const isEdge = r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `well ${isEdge ? 'is-edge' : 'is-interior'}`;
+          btn.setAttribute('aria-label', `Well ${wellId}`);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.innerHTML = `
+            <div class="tip-crown"><div class="tip-bore"></div></div>
+            <span class="order-num hidden"></span>
+          `;
+          btn.addEventListener('click', () => handleWellClick(i));
+          wellGridEl.appendChild(btn);
+        }
+      }
+
+      function renderPendingTable() {
+        metricsTbodyEl.innerHTML = METRIC_KEYS.map((k) => {
+          const meta = METRIC_META[k];
+          const expStr = model
+            ? meta.fmtExp(model.stage1Stats[k].mean, model.stage1Stats[k].sd)
+            : '…';
+          return `
+            <tr>
+              <td class="metric-title-cell">
+                ${meta.label}
+                <span class="metric-sub-cell">${meta.sub}</span>
+              </td>
+              <td class="mono">—</td>
+              <td class="mono">${expStr}</td>
+              <td class="mono">—</td>
+              <td><span class="status-pill pill-pending">Pending (48 wells)</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function updateOverlays() {
+        const n = pickEvents.length;
+        const qCounts = [0, 0, 0, 0];
+        let edgeC = 0;
+        let intC = 0;
+        let sumR = 0;
+        let sumC = 0;
+
+        for (let i = 0; i < n; i++) {
+          const ev = pickEvents[i];
+          qCounts[(ev.row < 4 ? 0 : 2) + (ev.col < 6 ? 0 : 1)]++;
+          if (ev.row === 0 || ev.row === ROWS - 1 || ev.col === 0 || ev.col === COLS - 1) edgeC++;
+          else intC++;
+          sumR += ev.row;
+          sumC += ev.col;
+        }
+
+        document.getElementById('q0-badge').textContent = `Q1: ${qCounts[0]}/24`;
+        document.getElementById('q1-badge').textContent = `Q2: ${qCounts[1]}/24`;
+        document.getElementById('q2-badge').textContent = `Q3: ${qCounts[2]}/24`;
+        document.getElementById('q3-badge').textContent = `Q4: ${qCounts[3]}/24`;
+        document.getElementById('edge-count-tag').textContent = `Perimeter: ${edgeC}/36`;
+        document.getElementById('interior-count-tag').textContent = `Interior: ${intC}/60`;
+
+        overlayQuadsEl.classList.toggle('hidden', !toggleQuads.checked);
+        wellGridEl.classList.toggle('show-edge-overlay', toggleEdge.checked);
+        overlayEdgeBadgesEl.classList.toggle('hidden', !toggleEdge.checked);
+
+        if (toggleCom.checked && n > 0) {
+          const comR = sumR / n;
+          const comC = sumC / n;
+          const x = (comC + 0.5) * 100;
+          const y = (comR + 0.5) * 100;
+          comVectorEl.setAttribute('x2', x.toFixed(1));
+          comVectorEl.setAttribute('y2', y.toFixed(1));
+          comPointEl.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+          overlayComEl.classList.remove('hidden');
+        } else {
+          overlayComEl.classList.add('hidden');
+        }
+      }
+
+      function updateRackUI() {
+        const buttons = wellGridEl.children;
+        const showOrder = toggleOrder.checked;
+        const orderMap = new Int32Array(TOTAL);
+        for (let i = 0; i < pickEvents.length; i++) {
+          orderMap[pickEvents[i].idx] = i + 1;
+        }
+
+        for (let i = 0; i < TOTAL; i++) {
+          const btn = buttons[i];
+          const badge = btn.querySelector('.order-num');
+          if (grid[i] === 1) {
+            btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', 'true');
+            if (showOrder && orderMap[i] > 0) {
+              badge.textContent = orderMap[i];
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          } else {
+            btn.classList.remove('is-selected');
+            btn.setAttribute('aria-pressed', 'false');
+            badge.classList.add('hidden');
+          }
+        }
+
+        const count = pickEvents.length;
+        selectedCountEl.textContent = count;
+        progressFillEl.style.width = `${(count / TARGET) * 100}%`;
+        btnUndo.disabled = count === 0 || sourceMode !== 'manual';
+
+        if (sourceMode === 'csprng') {
+          sourceModePillEl.textContent = 'CSPRNG Generated';
+          sourceModePillEl.classList.remove('hidden');
+        } else if (sourceMode === 'benchmark') {
+          sourceModePillEl.textContent = 'Benchmark Loaded';
+          sourceModePillEl.classList.remove('hidden');
+        } else {
+          sourceModePillEl.classList.add('hidden');
+        }
+        toggleOrderWrap.style.opacity = sourceMode === 'manual' ? '1' : '0.65';
+
+        const readyForExport = count === TARGET && lastResult !== null;
+        btnExportCsv.disabled = !readyForExport;
+        btnExportJson.disabled = !readyForExport;
+
+        updateOverlays();
+      }
+
+      function clearDiagnosticDisplay() {
+        lastResult = null;
+        verdictBoxEl.className = 'verdict-box';
+        verdictEyebrowEl.textContent = `Awaiting Complete Layout (${pickEvents.length} / 48 Selected)`;
+        verdictHeadingEl.textContent = 'Select 48 wells to run diagnostic test';
+        verdictSigEl.innerHTML = 'Pick 48 tips trying to mimic an ideal random number generator, or click <strong>Generate True RNG (CSPRNG)</strong> to inspect a genuine cryptographic layout.';
+        kpiTEl.textContent = '—';
+        kpiTEl.classList.remove('is-sig');
+        kpiPEl.textContent = '—';
+        kpiPEl.classList.remove('is-sig');
+        kpiT95El.textContent = model ? model.t95.toFixed(2) : '—';
+
+        renderPendingTable();
+
+        evapBiasEl.textContent = '—';
+        evapBiasEl.style.color = '';
+        evapRatioEl.textContent = '—';
+        evapNoteEl.textContent = 'Complete a 48-well layout to compute the systematic Treatment vs. Control offset induced by perimeter/interior imbalance.';
+
+        seqContentEl.innerHTML = '<div class="evap-bar-wrap">Manually select 48 wells on the rack to record consecutive Euclidean step lengths, adjacency frequency, turning angles, and first-half vs. second-half pacing.</div>';
+
+        drawHistogram(null);
+      }
+
+      function resetRack() {
+        grid.fill(0);
+        pickEvents = [];
+        startTimePerf = null;
+        sourceMode = 'manual';
+        clearDiagnosticDisplay();
+        updateRackUI();
+      }
+
+      function handleWellClick(idx) {
+        if (!model) return;
+        if (sourceMode !== 'manual') {
+          resetRack();
+        }
+
+        if (grid[idx] === 0) {
+          if (pickEvents.length >= TARGET) {
+            showToast('48 wells already selected. Click a selected well to toggle it off or press Reset.');
+            return;
+          }
+          const now = performance.now();
+          if (startTimePerf === null) startTimePerf = now;
+          const r = (idx / COLS) | 0;
+          const c = idx % COLS;
+          grid[idx] = 1;
+          pickEvents.push({
+            idx,
+            row: r,
+            col: c,
+            well: String.fromCharCode(65 + r) + (c + 1),
+            tPerf: now,
+            elapsedMs: Math.round(now - startTimePerf)
+          });
+        } else {
+          grid[idx] = 0;
+          const pos = pickEvents.findIndex((ev) => ev.idx === idx);
+          if (pos !== -1) pickEvents.splice(pos, 1);
+          if (pickEvents.length === 0) startTimePerf = null;
+          if (lastResult !== null) {
+            clearDiagnosticDisplay();
+          }
+        }
+
+        if (pickEvents.length === TARGET) {
+          runDiagnostic();
+        } else if (lastResult === null) {
+          verdictEyebrowEl.textContent = `Awaiting Complete Layout (${pickEvents.length} / 48 Selected)`;
+        }
+
+        updateRackUI();
+      }
+
+      function generateTrueRng() {
+        if (!model) return;
+        const pool = new Int32Array(TOTAL);
+        for (let i = 0; i < TOTAL; i++) pool[i] = i;
+
+        grid.fill(0);
+        pickEvents = [];
+        sourceMode = 'csprng';
+        startTimePerf = null;
+
+        for (let step = 0; step < TARGET; step++) {
+          const j = step + csprngInt(TOTAL - step);
+          const tmp = pool[step];
+          pool[step] = pool[j];
+          pool[j] = tmp;
+          const idx = pool[step];
+          const r = (idx / COLS) | 0;
+          const c = idx % COLS;
+          grid[idx] = 1;
+          pickEvents.push({
+            idx,
+            row: r,
+            col: c,
+            well: String.fromCharCode(65 + r) + (c + 1),
+            tPerf: null,
+            elapsedMs: null
+          });
+        }
+
+        runDiagnostic();
+        updateRackUI();
+      }
+
+      function loadBenchmarkGrid(binArr, label) {
+        if (!model) return;
+        grid.fill(0);
+        pickEvents = [];
+        sourceMode = 'benchmark';
+        startTimePerf = null;
+
+        for (let i = 0; i < TOTAL; i++) {
+          if (binArr[i] === 1) {
+            grid[i] = 1;
+            const r = (i / COLS) | 0;
+            const c = i % COLS;
+            pickEvents.push({
+              idx: i,
+              row: r,
+              col: c,
+              well: String.fromCharCode(65 + r) + (c + 1),
+              tPerf: null,
+              elapsedMs: null
+            });
+          }
+        }
+
+        runDiagnostic();
+        updateRackUI();
+        showToast(`Loaded deterministic benchmark: ${label}`);
+      }
+
+      function diagnoseSignature(details) {
+        const candidates = [
+          {
+            score: details.rookB.z > 1.0 ? details.rookB.contrib + details.moranQueen.contrib : 0,
+            label: 'Anti-clustering / Over-dispersion (excess empty–full borders, negative spatial autocorrelation)'
+          },
+          {
+            score: details.rookB.z < -1.0 ? details.rookB.contrib + details.moranQueen.contrib : 0,
+            label: 'Spatial Clustering / Clumping (contiguous patches, positive spatial autocorrelation)'
+          },
+          {
+            score: Math.abs(details.edge.z) > 1.2 ? details.edge.contrib * 1.4 : 0,
+            label: details.edge.z > 0
+              ? 'Edge-Heavy Bias (excess selections along the 36-well perimeter)'
+              : 'Center-Biased Avoidance (excess selections in the 6×10 interior core)'
+          },
+          {
+            score: (details.chiRC.z < -0.9 ? details.chiRC.contrib : 0) +
+                   (details.chiQuad.z < -0.9 ? details.chiQuad.contrib : 0) +
+                   (details.comShift.z < -0.9 ? details.comShift.contrib : 0),
+            label: 'Over-balanced Uniformity (artificially even rows, columns, quadrants, or centroid)'
+          },
+          {
+            score: (details.comShift.z > 1.2 ? details.comShift.contrib : 0) +
+                   (details.chiQuad.z > 1.2 ? details.chiQuad.contrib : 0) +
+                   (details.chiRC.z > 1.2 ? details.chiRC.contrib : 0),
+            label: 'Spatial Drift / Regional Imbalance (off-center mass shift or skewed quadrant density)'
+          }
+        ];
+
+        candidates.sort((a, b) => b.score - a.score);
+        if (candidates[0].score > 0) return candidates[0].label;
+        return 'Mixed Multi-Metric Spatial Anomaly';
+      }
+
+      // --- Run Full Static & Supplementary Diagnostics ---
+      function runDiagnostic() {
+        if (!model || pickEvents.length !== TARGET) return;
+
+        const m = computeStaticMetrics(grid);
+        const { T, details } = evaluateFisherT(m, model.stage1Stats);
+
+        const countGE = M2 - lowerBound(model.calT, T - EPS);
+        const pGlobal = (countGE + 1) / (M2 + 1);
+        const isNonRandom = T > model.t95;
+        const signature = isNonRandom ? diagnoseSignature(details) : 'Consistent with Complete Spatial Randomness';
+
+        if (isNonRandom) {
+          verdictBoxEl.className = 'verdict-box verdict-human';
+          verdictEyebrowEl.textContent = 'Reject Null Hypothesis (T > T₀.₉₅ at α = 0.05)';
+          verdictHeadingEl.textContent = 'Non-Random / Human-Like Spatial Bias Detected (α = 0.05)';
+          verdictSigEl.innerHTML = `<strong>Dominant Spatial Signature:</strong> ${signature}.`;
+          kpiTEl.classList.add('is-sig');
+          kpiPEl.classList.add('is-sig');
+        } else {
+          verdictBoxEl.className = 'verdict-box verdict-rng';
+          verdictEyebrowEl.textContent = 'Fail to Reject Null Hypothesis (T ≤ T₀.₉₅ at α = 0.05)';
+          verdictHeadingEl.textContent = 'Consistent with Ideal RNG (Cannot Reject Spatial Randomness)';
+          verdictSigEl.innerHTML = 'No statistically significant departure from an ideal 8 × 12 random grid was detected in the static snapshot.';
+          kpiTEl.classList.remove('is-sig');
+          kpiPEl.classList.remove('is-sig');
+        }
+
+        kpiTEl.textContent = T.toFixed(2);
+        kpiT95El.textContent = model.t95.toFixed(2);
+        kpiPEl.textContent = pGlobal < 0.001 ? '< 0.001' : pGlobal.toFixed(4);
+
+        const metricSummaryForExport = {};
+        metricsTbodyEl.innerHTML = METRIC_KEYS.map((k) => {
+          const meta = METRIC_META[k];
+          const st = model.stage1Stats[k];
+          const det = details[k];
+
+          let statusText = 'Typical';
+          let pillClass = 'pill-normal';
+          if (det.p < 0.05) {
+            statusText = det.pLow < det.pHigh ? meta.lowFlag : meta.highFlag;
+            pillClass = 'pill-flag';
+          } else if (det.p < 0.10) {
+            statusText = `Borderline (${det.pLow < det.pHigh ? meta.lowFlag : meta.highFlag})`;
+            pillClass = 'pill-warn';
+          }
+
+          metricSummaryForExport[k] = {
+            observed: Number(det.val.toFixed(6)),
+            rng_mean: Number(st.mean.toFixed(6)),
+            rng_sd: Number(st.sd.toFixed(6)),
+            empirical_p_two_tailed: Number(det.p.toFixed(6)),
+            z_score: Number(det.z.toFixed(4)),
+            status: statusText
+          };
+
+          return `
+            <tr>
+              <td class="metric-title-cell">
+                ${meta.label}
+                <span class="metric-sub-cell">${meta.sub}</span>
+              </td>
+              <td class="mono" style="font-weight:700;">${meta.fmt(det.val)}</td>
+              <td class="mono">${meta.fmtExp(st.mean, st.sd)}</td>
+              <td class="mono" style="${det.p < 0.05 ? 'color:var(--crimson); font-weight:700;' : ''}">${det.p < 0.001 ? '< 0.001' : det.p.toFixed(4)}</td>
+              <td><span class="status-pill ${pillClass}">${statusText}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        // Supplementary Box 1: 96-Well Plate Edge-Evaporation Bias
+        const inducedBiasPct = m.evapBiasPct;
+        const absBias = Math.abs(inducedBiasPct);
+        const pctRank = (upperBound(model.calAbsEvap, absBias + EPS) / M2) * 100;
+
+        evapBiasEl.textContent = `${inducedBiasPct >= 0 ? '+' : '−'}${absBias.toFixed(2)}%`;
+        evapBiasEl.style.color = absBias >= 1.96 * THEO_EVAP_RMS ? 'var(--crimson)' : 'var(--text)';
+        evapRmsEl.textContent = `${THEO_EVAP_RMS.toFixed(2)}% / ${model.rngEvapRmsM2.toFixed(2)}%`;
+        evapRatioEl.textContent = `${pctRank.toFixed(1)}th pct`;
+
+        let evapVerdict;
+        if (absBias < 0.01) {
+          evapVerdict = 'Exact perimeter balance (18/36 outer wells selected): zero systematic edge-evaporation offset between Treatment and Control.';
+        } else if (absBias >= 1.96 * THEO_EVAP_RMS) {
+          const dir = inducedBiasPct > 0 ? 'inflates' : 'depresses';
+          evapVerdict = `<strong>Substantial assay bias:</strong> Placing ${m.edge}/36 selected wells on the perimeter ${dir} the Treatment mean by <strong>${inducedBiasPct >= 0 ? '+' : '−'}${absBias.toFixed(2)}%</strong> relative to Control (${(absBias / THEO_EVAP_RMS).toFixed(1)}× theoretical RNG RMS of 0.9934%).`;
+        } else {
+          const dir = inducedBiasPct > 0 ? 'above' : 'below';
+          evapVerdict = `Moderate offset within typical RNG noise: ${m.edge}/36 selected wells lie on the perimeter, shifting Treatment ${absBias.toFixed(2)}% ${dir} Control.`;
+        }
+        evapNoteEl.innerHTML = evapVerdict;
+
+        // Supplementary Box 2: Sequential Dynamics & Cognitive Fatigue
+        const seqSummary = renderSequentialDynamics();
+
+        lastResult = {
+          metadata: {
+            tool: 'Spatial Randomness & Human Bias Diagnostic: Standard 8x12 Pipette Tip Rack',
+            timestamp_utc: new Date().toISOString(),
+            source_mode: sourceMode,
+            grid_rows: ROWS,
+            grid_cols: COLS,
+            selected_count: TARGET,
+            calibration_M1: M1,
+            calibration_M2: M2,
+            alpha: 0.05
+          },
+          verdict: {
+            classification: isNonRandom
+              ? 'Non-Random / Human-Like Spatial Bias Detected (alpha = 0.05)'
+              : 'Consistent with Ideal RNG (Cannot Reject Spatial Randomness)',
+            is_non_random: isNonRandom,
+            dominant_signature: signature,
+            observed_T: Number(T.toFixed(6)),
+            calibrated_threshold_T_0_95: Number(model.t95.toFixed(6)),
+            overall_empirical_p_value: Number(pGlobal.toFixed(6))
+          },
+          static_metrics: metricSummaryForExport,
+          quadrant_counts_4x6: {
+            Q1_top_left: m.quadCounts[0],
+            Q2_top_right: m.quadCounts[1],
+            Q3_bottom_left: m.quadCounts[2],
+            Q4_bottom_right: m.quadCounts[3]
+          },
+          center_of_mass_0_indexed: {
+            row: Number(m.comR.toFixed(4)),
+            col: Number(m.comC.toFixed(4)),
+            geometric_center_row: 3.5,
+            geometric_center_col: 5.5
+          },
+          edge_evaporation_simulation: {
+            gradient_perimeter_pct: 10,
+            selected_perimeter_wells: m.edge,
+            induced_treatment_minus_control_bias_pct: Number(inducedBiasPct.toFixed(4)),
+            theoretical_rng_rms_bias_pct: Number(THEO_EVAP_RMS.toFixed(4)),
+            empirical_m2_rms_bias_pct: Number(model.rngEvapRmsM2.toFixed(4)),
+            abs_bias_rng_percentile: Number(pctRank.toFixed(2))
+          },
+          sequential_dynamics: seqSummary,
+          binary_matrix_8x12: Array.from({ length: ROWS }, (_, r) =>
+            Array.from({ length: COLS }, (_, c) => grid[r * COLS + c])
+          ),
+          pick_sequence: pickEvents.map((ev, i) => ({
+            step: i + 1,
+            well: ev.well,
+            row_0_indexed: ev.row,
+            col_0_indexed: ev.col,
+            elapsed_ms: ev.elapsedMs,
+            inter_pick_ms: i > 0 && ev.elapsedMs !== null && pickEvents[i - 1].elapsedMs !== null
+              ? ev.elapsedMs - pickEvents[i - 1].elapsedMs
+              : null
+          }))
+        };
+
+        drawHistogram(T);
+      }
+
+      // --- Sequential Dynamics & Cognitive Fatigue Helper ---
+      function median(arr) {
+        if (!arr.length) return null;
+        const s = Float64Array.from(arr).sort();
+        const mid = s.length >>> 1;
+        return s.length % 2 === 1 ? s[mid] : 0.5 * (s[mid - 1] + s[mid]);
+      }
+
+      function renderSequentialDynamics() {
+        if (sourceMode !== 'manual') {
+          seqContentEl.innerHTML = `
+            <div class="evap-bar-wrap">
+              Current grid was loaded programmatically (${sourceMode === 'csprng' ? 'browser CSPRNG' : 'deterministic benchmark'}). Sequential trajectory, turning angle, and inter-pick tempo diagnostics apply to manual human runs.
+            </div>
+          `;
+          return null;
+        }
+
+        function analyzeSpan(startIdx, endIdx) {
+          let distSum = 0;
+          let adjCount = 0;
+          let angleSum = 0;
+          let angleCount = 0;
+          const dts = [];
+          const count = endIdx - startIdx;
+
+          for (let i = startIdx; i < endIdx; i++) {
+            const a = pickEvents[i];
+            const b = pickEvents[i + 1];
+            const dr1 = b.row - a.row;
+            const dc1 = b.col - a.col;
+            const d1 = Math.hypot(dr1, dc1);
+            distSum += d1;
+            if (d1 <= Math.SQRT2 + 1e-9) adjCount++;
+            if (a.elapsedMs !== null && b.elapsedMs !== null) {
+              dts.push(Math.max(0, b.elapsedMs - a.elapsedMs));
+            }
+            if (i + 2 <= endIdx) {
+              const c = pickEvents[i + 2];
+              const dr2 = c.row - b.row;
+              const dc2 = c.col - b.col;
+              const d2 = Math.hypot(dr2, dc2);
+              if (d1 > 0 && d2 > 0) {
+                const cosT = Math.max(-1, Math.min(1, (dr1 * dr2 + dc1 * dc2) / (d1 * d2)));
+                angleSum += (Math.acos(cosT) * 180) / Math.PI;
+                angleCount++;
+              }
+            }
+          }
+          return {
+            meanStep: distSum / count,
+            adjPct: (adjCount / count) * 100,
+            meanTurnDeg: angleCount > 0 ? angleSum / angleCount : null,
+            medianMs: median(dts)
+          };
+        }
+
+        const overall = analyzeSpan(0, 47);
+        const firstHalf = analyzeSpan(0, 23);
+        const secondHalf = analyzeSpan(24, 47);
+
+        const stepDelta = secondHalf.meanStep - firstHalf.meanStep;
+        let fatigueSummary = 'Step length, turning angles, and pacing remained broadly stable across both halves of the 48-pick sequence.';
+        if (stepDelta < -0.55 || secondHalf.adjPct - firstHalf.adjPct > 10) {
+          fatigueSummary = '<strong>Cognitive fatigue / local shift detected:</strong> Second-half selections (picks 25–48) became shorter and more localized than the first half.';
+        } else if (stepDelta > 0.55) {
+          fatigueSummary = '<strong>Compensatory scanning detected:</strong> Second-half jumps lengthened as you actively searched across the plate to fill remaining gaps.';
+        }
+
+        seqContentEl.innerHTML = `
+          <table class="seq-table">
+            <thead>
+              <tr>
+                <th>Sequential Metric</th>
+                <th>Full (1–48)</th>
+                <th>1st Half (1–24)</th>
+                <th>2nd Half (25–48)</th>
+                <th>RNG Exp.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Mean Euclidean Jump</strong></td>
+                <td class="mono">${overall.meanStep.toFixed(2)}</td>
+                <td class="mono">${firstHalf.meanStep.toFixed(2)}</td>
+                <td class="mono">${secondHalf.meanStep.toFixed(2)}</td>
+                <td class="mono">${STEP_EXPECT.meanStep.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td><strong>Adjacent Steps (d ≤ √2)</strong></td>
+                <td class="mono">${overall.adjPct.toFixed(1)}%</td>
+                <td class="mono">${firstHalf.adjPct.toFixed(1)}%</td>
+                <td class="mono">${secondHalf.adjPct.toFixed(1)}%</td>
+                <td class="mono">${STEP_EXPECT.adjRatePct.toFixed(1)}%</td>
+              </tr>
+              <tr>
+                <td><strong>Mean Turning Angle</strong></td>
+                <td class="mono">${overall.meanTurnDeg !== null ? overall.meanTurnDeg.toFixed(1) + '°' : '—'}</td>
+                <td class="mono">${firstHalf.meanTurnDeg !== null ? firstHalf.meanTurnDeg.toFixed(1) + '°' : '—'}</td>
+                <td class="mono">${secondHalf.meanTurnDeg !== null ? secondHalf.meanTurnDeg.toFixed(1) + '°' : '—'}</td>
+                <td class="mono">~115°</td>
+              </tr>
+              <tr>
+                <td><strong>Median Inter-Pick Time</strong></td>
+                <td class="mono">${overall.medianMs !== null ? Math.round(overall.medianMs) + ' ms' : '—'}</td>
+                <td class="mono">${firstHalf.medianMs !== null ? Math.round(firstHalf.medianMs) + ' ms' : '—'}</td>
+                <td class="mono">${secondHalf.medianMs !== null ? Math.round(secondHalf.medianMs) + ' ms' : '—'}</td>
+                <td class="mono">N/A</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="evap-bar-wrap" style="margin-top:10px;">${fatigueSummary}</div>
+        `;
+
+        return {
+          rng_expected_mean_step: Number(STEP_EXPECT.meanStep.toFixed(4)),
+          rng_expected_adjacent_pct: Number(STEP_EXPECT.adjRatePct.toFixed(3)),
+          full_1_48: overall,
+          first_half_1_24: firstHalf,
+          second_half_25_48: secondHalf
+        };
+      }
+
+      // --- Analytical Verification & Self-Test Suite ---
+      function runAnalyticalSelfTests() {
+        if (!model) return;
+        const makeGrid = (fn) => Uint8Array.from({ length: TOTAL }, (_, i) => (fn((i / COLS) | 0, i % COLS) ? 1 : 0));
+
+        const benchmarks = [
+          {
+            name: 'Checkerboard',
+            g: makeGrid((r, c) => (r + c) % 2 === 1),
+            exp: { rookB: 172, moranQueen: -9 / 163, chiRC: 0, chiQuad: 0, edge: 18, comShift: 0, evapBiasPct: 0 }
+          },
+          {
+            name: 'Left Half (Cols 1–6)',
+            g: makeGrid((r, c) => c < 6),
+            exp: { rookB: 8, moranQueen: 141 / 163, chiRC: 48, chiQuad: 48, edge: 18, comShift: 3, evapBiasPct: 0 }
+          },
+          {
+            name: 'Central 6×8 Block',
+            g: makeGrid((r, c) => r >= 1 && r <= 6 && c >= 2 && c <= 9),
+            exp: { rookB: 28, moranQueen: 83 / 163, chiRC: 40, chiQuad: 0, edge: 0, comShift: 0, evapBiasPct: -7.5 }
+          }
+        ];
+
+        let passedCount = 0;
+        const totalChecks = 9;
+
+        selftestBenchBodyEl.innerHTML = '';
+        benchmarks.forEach((b) => {
+          const res = computeStaticMetrics(b.g);
+          const pass = Object.keys(b.exp).every((k) => Math.abs(res[k] - b.exp[k]) < 1e-9);
+          if (pass) passedCount++;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${b.name}</strong></td>
+            <td><span class="status-pill ${pass ? 'pill-normal' : 'pill-flag'}">${pass ? 'PASS' : 'FAIL'}</span></td>
+            <td class="mono">${res.rookB}</td>
+            <td class="mono">${(res.moranQueen >= 0 ? '+' : '−') + Math.abs(res.moranQueen).toFixed(4)}</td>
+            <td class="mono">${res.chiRC.toFixed(0)} / ${res.chiQuad.toFixed(0)}</td>
+            <td class="mono">${res.edge} / ${res.comShift.toFixed(2)} / ${res.evapBiasPct.toFixed(2)}%</td>
+            <td><button type="button" class="btn btn-subtle btn-mini">Load</button></td>
+          `;
+          tr.querySelector('button').addEventListener('click', () => loadBenchmarkGrid(b.g, b.name));
+          selftestBenchBodyEl.appendChild(tr);
+        });
+
+        // Part B: Null Invariants & Collinearity Check on 6,000 CSPRNG grids
+        const inv = model.invariants6000;
+        const tieP = empiricalTwoTailedP(model.stage1Stats.chiQuad.sorted, 0).pTwo;
+
+        const invChecks = [
+          {
+            label: 'Mean Rook Boundaries (6,000 RNGs)',
+            emp: inv.meanRookB.toFixed(3),
+            theo: '86.905 (±0.35)',
+            pass: Math.abs(inv.meanRookB - 86.905263) < 0.35
+          },
+          {
+            label: "Mean Queen Moran's I (6,000 RNGs)",
+            emp: inv.meanMoranQueen.toFixed(5),
+            theo: '−0.01053 (±0.005)',
+            pass: Math.abs(inv.meanMoranQueen - (-1 / 95)) < 0.005
+          },
+          {
+            label: 'Mean Edge Well Count (6,000 RNGs)',
+            emp: inv.meanEdge.toFixed(3),
+            theo: '18.000 (±0.15)',
+            pass: Math.abs(inv.meanEdge - 18.0) < 0.15
+          },
+          {
+            label: 'RMS Edge-Evap Bias (+10% gradient)',
+            emp: `${inv.rmsEvapBias.toFixed(4)}%`,
+            theo: '0.9934% (±0.05%)',
+            pass: Math.abs(inv.rmsEvapBias - THEO_EVAP_RMS) < 0.05
+          },
+          {
+            label: 'Pearson r(Rook B, Queen Moran I)',
+            emp: inv.corrRookQueen.toFixed(4),
+            theo: '≈ −0.73 (|r| < 0.85, non-collinear)',
+            pass: Math.abs(inv.corrRookQueen) < 0.85
+          },
+          {
+            label: 'Phipson–Smyth Tie Handling (χ² Quad = 0)',
+            emp: `p = ${tieP.toFixed(4)}`,
+            theo: '0.007–0.032 (exact theory: 0.0166)',
+            pass: tieP >= 0.007 && tieP <= 0.032
+          }
+        ];
+
+        selftestInvBodyEl.innerHTML = invChecks.map((c) => {
+          if (c.pass) passedCount++;
+          return `
+            <tr>
+              <td><strong>${c.label}</strong></td>
+              <td class="mono">${c.emp}</td>
+              <td class="mono">${c.theo}</td>
+              <td><span class="status-pill ${c.pass ? 'pill-normal' : 'pill-flag'}">${c.pass ? 'PASS' : 'FAIL'}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        const allOk = passedCount === totalChecks;
+        selftestBadgeEl.className = `status-pill ${allOk ? 'pill-normal' : 'pill-flag'}`;
+        selftestBadgeEl.textContent = allOk
+          ? `ALL ${totalChecks} VERIFICATION CHECKS PASSED`
+          : `${passedCount} / ${totalChecks} CHECKS PASSED`;
+
+        selftestPanelEl.classList.remove('hidden');
+      }
+
+      // --- HiDPI Canvas Null Distribution Histogram ---
+      function drawHistogram(obsT) {
+        if (!model) return;
+        const rect = histCanvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        histCanvas.width = Math.round(rect.width * dpr);
+        histCanvas.height = Math.round(rect.height * dpr);
+        const ctx = histCanvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const pad = { top: 26, right: 16, bottom: 30, left: 36 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const calT = model.calT;
+        const t95 = model.t95;
+        const minT = Math.max(0, Math.floor(calT[0] * 0.9));
+        const p995 = calT[Math.floor(M2 * 0.995)];
+        const maxT = Math.max(p995 * 1.1, t95 * 1.35, obsT !== null ? obsT * 1.08 : 0);
+
+        const bins = 40;
+        const binW = (maxT - minT) / bins;
+        const counts = new Int32Array(bins);
+        for (let i = 0; i < calT.length; i++) {
+          let b = Math.floor((calT[i] - minT) / binW);
+          if (b < 0) b = 0;
+          if (b >= bins) b = bins - 1;
+          counts[b]++;
+        }
+
+        let maxCount = 1;
+        for (let i = 0; i < bins; i++) {
+          if (counts[i] > maxCount) maxCount = counts[i];
+        }
+
+        const xOf = (v) => pad.left + ((v - minT) / (maxT - minT)) * plotW;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        for (let g = 1; g <= 3; g++) {
+          const frac = g / 3;
+          const y = pad.top + plotH * (1 - frac);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(W - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(Math.round(maxCount * frac), pad.left - 6, y + 3.5);
+        }
+
+        const barPx = plotW / bins;
+        for (let i = 0; i < bins; i++) {
+          const binMid = minT + (i + 0.5) * binW;
+          const h = (counts[i] / maxCount) * plotH;
+          const x = pad.left + i * barPx;
+          const y = pad.top + plotH - h;
+          ctx.fillStyle = binMid > t95 ? '#fda4af' : '#cbd5e1';
+          ctx.fillRect(x + 0.75, y, Math.max(1, barPx - 1.5), h);
+          if (binMid > t95 && h > 0) {
+            ctx.strokeStyle = 'rgba(190, 18, 60, 0.35)';
+            ctx.lineWidth = 0.75;
+            ctx.strokeRect(x + 0.75, y, Math.max(1, barPx - 1.5), h);
+          }
+        }
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(W - pad.right, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i++) {
+          const val = minT + ((maxT - minT) * i) / ticks;
+          ctx.fillText(val.toFixed(1), xOf(val), H - 12);
+        }
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText("Fisher's Composite Test Statistic T", pad.left + plotW / 2, H - 1);
+
+        const x95 = xOf(t95);
+        ctx.strokeStyle = '#be123c';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x95, pad.top - 4);
+        ctx.lineTo(x95, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#be123c';
+        ctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = x95 > W - 95 ? 'right' : 'left';
+        ctx.fillText(`T₀.₉₅=${t95.toFixed(2)}`, x95 + (x95 > W - 95 ? -5 : 5), pad.top + 9);
+
+        if (obsT !== null) {
+          const xObs = Math.min(W - pad.right, Math.max(pad.left, xOf(obsT)));
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(xObs, pad.top - 9);
+          ctx.lineTo(xObs, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = obsT > t95 ? '#be123c' : '#0f172a';
+          ctx.beginPath();
+          ctx.arc(xObs, pad.top - 9, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = xObs > W - 95 ? 'right' : 'left';
+          ctx.fillText(`Obs=${obsT.toFixed(2)}`, xObs + (xObs > W - 95 ? -7 : 7), pad.top - 5);
+        }
+      }
+
+      // --- Calibration Verification: 1,000 Independent CSPRNG Grids + 95% Wilson CI ---
+      function verifyCalibration1000() {
+        if (!model) return;
+        btnVerify.disabled = true;
+        verifyBannerEl.classList.remove('hidden');
+        verifyTextEl.textContent = 'Running 1,000 independent CSPRNG grids against calibrated threshold T₀.₉₅…';
+
+        setTimeout(() => {
+          const N = 1000;
+          const pool = new Int32Array(TOTAL);
+          for (let i = 0; i < TOTAL; i++) pool[i] = i;
+          const st = new Uint8Array(TOTAL);
+
+          let falsePos = 0;
+          for (let t = 0; t < N; t++) {
+            const m = computeStaticMetrics(sampleCsprngGrid(pool, st));
+            const { T } = evaluateFisherT(m, model.stage1Stats);
+            if (T > model.t95) falsePos++;
+          }
+
+          const pHat = falsePos / N;
+          const z = 1.959963984540054;
+          const z2 = z * z;
+          const denom = 1 + z2 / N;
+          const center = (pHat + z2 / (2 * N)) / denom;
+          const half = (z * Math.sqrt((pHat * (1 - pHat)) / N + z2 / (4 * N * N))) / denom;
+          const ciLo = Math.max(0, center - half) * 100;
+          const ciHi = Math.min(1, center + half) * 100;
+
+          verifyTextEl.innerHTML =
+            `<strong>Calibration Check (1,000 CSPRNG grids):</strong> ` +
+            `Empirical false-positive rate = <strong>${(pHat * 100).toFixed(1)}%</strong> (${falsePos} / 1,000) · ` +
+            `95% Wilson CI: <span class="mono">[${ciLo.toFixed(1)}%, ${ciHi.toFixed(1)}%]</span> · ` +
+            `Target α = 5.0% (<em>T</em><sub>0.95</sub> = ${model.t95.toFixed(2)}).`;
+
+          btnVerify.disabled = false;
+        }, 20);
+      }
+
+      // --- Export Helpers (CSV & JSON) ---
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJson() {
+        if (!lastResult) return;
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const fname = `grid_8x12_diagnostic_${lastResult.metadata.source_mode}_${stamp}.json`;
+        triggerDownload(fname, JSON.stringify(lastResult, null, 2), 'application/json;charset=utf-8');
+        showToast(`Exported ${fname}`);
+      }
+
+      function exportCsv() {
+        if (!lastResult) return;
+        const r = lastResult;
+        const lines = [];
+        lines.push('SECTION,KEY,VALUE');
+        lines.push(`METADATA,timestamp_utc,${r.metadata.timestamp_utc}`);
+        lines.push(`METADATA,source_mode,${r.metadata.source_mode}`);
+        lines.push(`METADATA,calibration,"M1=${r.metadata.calibration_M1}; M2=${r.metadata.calibration_M2}; alpha=${r.metadata.alpha}"`);
+        lines.push(`VERDICT,classification,"${r.verdict.classification}"`);
+        lines.push(`VERDICT,dominant_signature,"${r.verdict.dominant_signature}"`);
+        lines.push(`VERDICT,observed_T,${r.verdict.observed_T}`);
+        lines.push(`VERDICT,threshold_T_0_95,${r.verdict.calibrated_threshold_T_0_95}`);
+        lines.push(`VERDICT,overall_empirical_p,${r.verdict.overall_empirical_p_value}`);
+
+        lines.push('');
+        lines.push('METRIC,OBSERVED,RNG_MEAN,RNG_SD,EMPIRICAL_P_TWO_TAILED,STATUS');
+        METRIC_KEYS.forEach((k) => {
+          const item = r.static_metrics[k];
+          lines.push(`${k},${item.observed},${item.rng_mean},${item.rng_sd},${item.empirical_p_two_tailed},"${item.status}"`);
+        });
+
+        lines.push('');
+        lines.push('EDGE_EVAPORATION,PERIMETER_SELECTED,INDUCED_BIAS_PCT,THEO_RMS_PCT,M2_RMS_PCT,RNG_PERCENTILE');
+        const ev = r.edge_evaporation_simulation;
+        lines.push(`plus_10pct_outer_ring,${ev.selected_perimeter_wells},${ev.induced_treatment_minus_control_bias_pct},${ev.theoretical_rng_rms_bias_pct},${ev.empirical_m2_rms_bias_pct},${ev.abs_bias_rng_percentile}`);
+
+        lines.push('');
+        lines.push('BINARY_MATRIX_8X12,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12');
+        r.binary_matrix_8x12.forEach((rowArr, idx) => {
+          lines.push(`Row_${String.fromCharCode(65 + idx)},${rowArr.join(',')}`);
+        });
+
+        lines.push('');
+        lines.push('PICK_STEP,WELL,ROW_0_IDX,COL_0_IDX,ELAPSED_MS,INTER_PICK_MS');
+        r.pick_sequence.forEach((p) => {
+          lines.push(`${p.step},${p.well},${p.row_0_indexed},${p.col_0_indexed},${p.elapsed_ms ?? ''},${p.inter_pick_ms ?? ''}`);
+        });
+
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const fname = `grid_8x12_diagnostic_${r.metadata.source_mode}_${stamp}.csv`;
+        triggerDownload(fname, lines.join('\n'), 'text/csv;charset=utf-8');
+        showToast(`Exported ${fname}`);
+      }
+
+      // --- Event Listeners ---
+      btnUndo.addEventListener('click', () => {
+        if (pickEvents.length === 0 || sourceMode !== 'manual') return;
+        const removed = pickEvents.pop();
+        grid[removed.idx] = 0;
+        if (pickEvents.length === 0) startTimePerf = null;
+        if (lastResult !== null) {
+          clearDiagnosticDisplay();
+        } else {
+          verdictEyebrowEl.textContent = `Awaiting Complete Layout (${pickEvents.length} / 48 Selected)`;
+        }
+        updateRackUI();
+      });
+
+      btnReset.addEventListener('click', resetRack);
+      btnRng.addEventListener('click', generateTrueRng);
+      btnVerify.addEventListener('click', verifyCalibration1000);
+      btnSelftest.addEventListener('click', runAnalyticalSelfTests);
+      btnCloseVerify.addEventListener('click', () => verifyBannerEl.classList.add('hidden'));
+      btnCloseSelftest.addEventListener('click', () => selftestPanelEl.classList.add('hidden'));
+      btnExportCsv.addEventListener('click', exportCsv);
+      btnExportJson.addEventListener('click', exportJson);
+
+      toggleQuads.addEventListener('change', updateOverlays);
+      toggleEdge.addEventListener('change', updateOverlays);
+      toggleCom.addEventListener('change', updateOverlays);
+      toggleOrder.addEventListener('change', updateRackUI);
+
+      window.addEventListener('resize', () => {
+        drawHistogram(lastResult ? lastResult.verdict.observed_T : null);
+      });
+
+      // --- Initialize Application & Run Two-Stage CSPRNG Calibration ---
+      buildRack();
+      renderPendingTable();
+      updateRackUI();
+
+      setTimeout(() => {
+        model = calibrateModel();
+        calDotEl.classList.add('ready');
+        calStatusTextEl.textContent = `Calibrated: M1=3,000 + M2=3,000 CSPRNG grids | α = 0.05 (${model.elapsedMs} ms)`;
+        kpiT95El.textContent = model.t95.toFixed(2);
+        evapRmsEl.textContent = `${THEO_EVAP_RMS.toFixed(2)}% / ${model.rngEvapRmsM2.toFixed(2)}%`;
+
+        btnRng.disabled = false;
+        btnVerify.disabled = false;
+        btnSelftest.disabled = false;
+
+        renderPendingTable();
+        drawHistogram(null);
+      }, 25);
+    })();
+  </script>
+</body>
+</html>
