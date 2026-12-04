@@ -7,7 +7,7 @@ authors:
   - family-names: "Khavrus"
     given-names: "Vyacheslav"
     affiliation: "Independent Researcher"
-    orcid: [https://orcid.org/0000-0001-9753-417X](https://orcid.org/0000-0001-9753-417X)
+    orcid: "https://orcid.org/0000-0001-9753-417X"
 version: "1.0.0"
 date-released: 2026-12-04
 license: MIT
