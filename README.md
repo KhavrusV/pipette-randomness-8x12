@@ -1,5 +1,3 @@
-# pipette-randomness-8x12
-Can statistics tell whether a human or a true RNG emptied half of an 8×12 pipette tip box? Interactive simulator with calibrated Monte Carlo tests
 # 8×12 Spatial Randomness Diagnostic: Human vs. RNG on a Pipette Tip Grid
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb?style=flat-square)](https://KhavrusV.github.io/pipette-randomness-8x12/)
