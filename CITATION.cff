@@ -8,12 +8,12 @@ authors:
     given-names: "Vyacheslav"
     affiliation: "Independent Researcher"
     orcid: [https://orcid.org/0000-0001-9753-417X](https://orcid.org/0000-0001-9753-417X)
-version: "1.0.1"
+version: "1.0.0"
 date-released: 2026-12-04
 license: MIT
 repository-code: "https://github.com/KhavrusV/pipette-randomness-8x12"
 url: "https://github.com/KhavrusV/pipette-randomness-8x12"
-# doi: "10.5281/zenodo.24833917"
+doi: "10.5281/zenodo.24833917"
 keywords:
   - "spatial-statistics"
   - "monte-carlo"
