@@ -86,7 +86,7 @@ No build tools are required. Download `index.html` and open it directly in Chrom
 
 If you use this simulator or its exported data format in teaching or research, please cite:
 
-> [Vyacheslav Khavrus]. (2026). *8×12 Spatial Randomness Diagnostic: Interactive Pipette Tip Box Simulator* (Version 1.0) [Computer software]. GitHub / Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+> [Vyacheslav Khavrus]. (2026). *8×12 Spatial Randomness Diagnostic: Interactive Pipette Tip Box Simulator* (Version 1.0) [Computer software]. GitHub / Zenodo. https://doi.org/10.5281/zenodo.24833917
 
 ```bibtex
 @software{pipette_randomness_8x12_2026,
@@ -95,5 +95,5 @@ If you use this simulator or its exported data format in teaching or research, p
   year    = {2026},
   version = {1.0},
   url     = {[https://KhavrusV.github.io/pipette-randomness-8x12/](https://KhavrusV.github.io/pipette-randomness-8x12/)},
-  doi     = {10.5281/zenodo.XXXXXXX}
+  doi     = {10.5281/zenodo.24833917}
 }
