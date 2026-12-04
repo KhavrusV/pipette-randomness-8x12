@@ -8,6 +8,8 @@ An open-source, zero-dependency browser application that uses a familiar laborat
 
 **Live Demo:** [https://KhavrusV.github.io/pipette-randomness-8x12/](https://KhavrusV.github.io/pipette-randomness-8x12/)  
 *(Runs entirely client-side in any modern browser; no installation, login, or server required.)*
+![Real laboratory 8×12 pipette tip rack and its Monte Carlo diagnostic verdict](lab-example.jpg)
+*Figure 1. A real half-emptied laboratory pipette tip rack (48/96 tips) analyzed in the simulator. Human anti-clustering yields 118/172 discordant Rook boundaries (p < 0.001) and over-balanced columns (χ² = 3.00, p = 0.0053), rejecting spatial randomness at T = 38.26 (T₀.₉₅ = 20.93, empirical p = 0.0043).*
 
 ---
 
