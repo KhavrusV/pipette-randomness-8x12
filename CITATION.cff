@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+type: software
+message: "If you use this simulator or its exported data format in research or teaching, please cite it using the metadata from this file."
+title: "8×12 Spatial Randomness Diagnostic: Interactive Pipette Tip Box Simulator"
+abstract: "An open-source, zero-dependency browser application using a standard 8×12 rack of 96 pipette tips to evaluate human spatial bias versus an ideal CSPRNG via six non-collinear static metrics (including 8-neighbor Queen Moran's I), two-stage Monte Carlo calibration (alpha = 0.05), 96-well plate edge-evaporation modeling, and millisecond-resolution CSV/JSON export."
+authors:
+  - family-names: "Khavrus"
+    given-names: "Vyacheslav"
+    affiliation: "Independent Researcher"
+    orcid: [https://orcid.org/0000-0001-9753-417X](https://orcid.org/0000-0001-9753-417X)
+version: "1.0.1"
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/KhavrusV/pipette-randomness-8x12"
+url: "https://github.com/KhavrusV/pipette-randomness-8x12"
+# doi: "10.5281/zenodo.24833917"
+keywords:
+  - "spatial-statistics"
+  - "monte-carlo"
+  - "randomness"
+  - "experimental-design"
+  - "analytical-chemistry"
+  - "chemistry-education"
+  - "interactive-simulation"
+  - "96-well-plate"
